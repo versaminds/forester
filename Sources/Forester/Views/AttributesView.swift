@@ -246,7 +246,7 @@ struct AttributesView: View {
         if row.isGroup {
             Text(AttributeFormatter.cellText(row.formatted.text)).lineLimit(1).foregroundStyle(.secondary)
         } else if decoded, row.formatted.kind == .distinguishedName, let dn = row.formatted.links.first {
-            Button { session.open(dn) } label: {
+            Button { session.follow(dn) } label: {
                 Text(AttributeFormatter.cellText(dn))
                     .lineLimit(1)
                     .truncationMode(.middle)

@@ -205,7 +205,7 @@ struct ValueText: View {
     var body: some View {
         let formatted = AttributeFormatter.format(attribute, value)
         if formatted.kind == .distinguishedName, let target = formatted.links.first {
-            Button(DN.displayName(target)) { session.open(target) }
+            Button(DN.displayName(target)) { session.follow(target) }
                 .buttonStyle(.link)
                 .help(target)
                 .contextMenu { Button("Copy DN") { Pasteboard.copy(target) } }
@@ -229,7 +229,7 @@ struct GPOLinkList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             ForEach(links, id: \.self) { link in
-                Button((names[DN.normalized(link.dn)] ?? DN.rdnValue(link.dn)) + link.options) { session.open(link.dn) }
+                Button((names[DN.normalized(link.dn)] ?? DN.rdnValue(link.dn)) + link.options) { session.follow(link.dn) }
                     .buttonStyle(.link)
                     .help(link.dn)
             }

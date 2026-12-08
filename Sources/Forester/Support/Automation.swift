@@ -31,7 +31,7 @@ enum Automation {
     /// over the internet), marketing (the website's pictures), ad (against
     /// Active Directory) and performance (against a big test directory).
     static var parts: Set<String> {
-        let value = ProcessInfo.processInfo.environment["FORESTER_AUTOMATION_ONLY"] ?? "walkthrough,layout,entrysheets,sheets,ui,forest"
+        let value = ProcessInfo.processInfo.environment["FORESTER_AUTOMATION_ONLY"] ?? "walkthrough,layout,entrysheets,sheets,ui,forest,tabs"
         return Set(value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) })
     }
 
@@ -50,6 +50,7 @@ enum Automation {
                 if parts.contains("sheets") { try await sheetGallery(model, output: output) }
                 if parts.contains("ui") { try await UITour.run(model, output: output) }
                 if parts.contains("forest") { try await ForestChecks.run(model, output: output) }
+                if parts.contains("tabs") { try await TabChecks.run(model, output: output) }
                 if parts.contains("sample") { try await sampleDirectory(model, output: output) }
                 if parts.contains("marketing") { try await marketing(model, output: output) }
                 if parts.contains("ad") { try await ADChecks.run(model, output: output) }

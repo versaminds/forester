@@ -64,7 +64,7 @@ struct ServerInfoContent: View {
             group("Naming contexts") {
                 ForEach(server.namingContexts, id: \.self) { context in
                     HStack {
-                        Button(context) { session.open(context) }
+                        Button(context) { session.follow(context) }
                             .buttonStyle(.link)
                         if context == server.defaultNamingContext {
                             Text("default").font(.caption2).foregroundStyle(.secondary)

@@ -524,6 +524,7 @@ struct LDIFImportSheet: View {
                 await session.tree.refresh(DN.normalized(parent))
             }
             session.inspector.reload()
+            session.reloadOtherTabs()
             session.report("Imported \(log.filter(\.ok).count) of \(records.count) records\(failures > 0 ? ", \(failures) failed" : "").",
                            isError: failures > 0)
         }

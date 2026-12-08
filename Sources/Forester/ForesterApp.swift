@@ -439,6 +439,20 @@ struct AppCommands: Commands {
                 .keyboardShortcut("]")
                 .disabled(session?.canGoForward != true)
             Divider()
+            // Tabs of entries, in the detail column.
+            Button("New Tab") { session?.newTab() }
+                .keyboardShortcut("t")
+                .disabled(session?.phase.isConnected != true)
+            Button("Close Tab") { session?.closeTab() }
+                .keyboardShortcut("w", modifiers: [.command, .shift])
+                .disabled((session?.tabs.count ?? 0) < 2)
+            Button("Show Previous Tab") { session?.showTab(offset: -1) }
+                .keyboardShortcut("[", modifiers: [.command, .shift])
+                .disabled((session?.tabs.count ?? 0) < 2)
+            Button("Show Next Tab") { session?.showTab(offset: 1) }
+                .keyboardShortcut("]", modifiers: [.command, .shift])
+                .disabled((session?.tabs.count ?? 0) < 2)
+            Divider()
         }
     }
 }

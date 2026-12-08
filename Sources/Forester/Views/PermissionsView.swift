@@ -223,7 +223,7 @@ struct PermissionsView: View {
         if sid.isEmpty {
             Text("Unknown").foregroundStyle(.secondary)
         } else if let dn = names[sid]?.dn {
-            Button(name(sid)) { session.open(dn) }.buttonStyle(.link).lineLimit(1).truncationMode(.middle).help("\(dn)\n\(sid)")
+            Button(name(sid)) { session.follow(dn) }.buttonStyle(.link).lineLimit(1).truncationMode(.middle).help("\(dn)\n\(sid)")
         } else {
             Text(name(sid)).lineLimit(1).truncationMode(.middle).help(sid)
         }
@@ -261,7 +261,10 @@ struct PermissionsView: View {
             Button("Copy") { Pasteboard.copy(picked.map(describe).joined(separator: "\n")) }
             if picked.count == 1, let rule = picked.first {
                 Button("Copy SID") { Pasteboard.copy(rule.sid) }
-                if let dn = names[rule.sid]?.dn { Button("Show \(name(rule.sid))") { session.open(dn) } }
+                if let dn = names[rule.sid]?.dn {
+                    Button("Show \(name(rule.sid))") { session.open(dn) }
+                    Button("Show \(name(rule.sid)) in New Tab") { session.openInNewTab(dn) }
+                }
             }
         }
     }

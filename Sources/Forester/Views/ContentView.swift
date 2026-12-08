@@ -27,6 +27,7 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView(selection: $selection, editing: $editing)
+                .modifier(NoMinimumHeight())
                 .navigationSplitViewColumnWidth(min: 190, ideal: 230, max: 340)
         } content: {
             Group {
@@ -39,6 +40,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .modifier(NoMinimumHeight())
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { middleWidth = $0 }
             // Inside the width: outside it, it hid the column's width from
             // the split view, which fell back to a 200-point minimum.
@@ -55,6 +57,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
+            .modifier(NoMinimumHeight())
             .navigationSplitViewColumnWidth(min: ToolbarFit.detailMinimum, ideal: 720)
             .overlay(alignment: .top) { Divider() }
         }
@@ -121,6 +124,20 @@ extension ContentView {
     }
 }
 #endif
+
+/// Takes whatever height the window gives a column, and asks for none.
+///
+/// The window's smallest size is worked out by laying each column out at no
+/// size at all. Text that keeps its full height (`fixedSize(vertical:)`, as
+/// under the permissions table) is then one letter wide and thousands of
+/// points tall, and the window grew to fit it: taller than the screen, with
+/// the top of every column, the sidebar's included, out of reach above it.
+/// Laid out in the window, a column still gets its real width and height.
+struct NoMinimumHeight: ViewModifier {
+    func body(content: Content) -> some View {
+        content.frame(minHeight: 0, maxHeight: .infinity)
+    }
+}
 
 struct NoConnectionView: View {
     let hasProfiles: Bool
