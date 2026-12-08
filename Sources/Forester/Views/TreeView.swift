@@ -287,6 +287,8 @@ struct DirectoryOutline: NSViewRepresentable {
             }
             menu.addItem(ActionMenuItem("Refresh") { [tree] in Task { await tree.refresh(node.id) } })
             menu.addItem(.separator())
+            menu.addItem(ActionMenuItem("Open in New Tab") { [session] in session.openInNewTab(node.dn) })
+            menu.addItem(.separator())
             if !node.dn.isEmpty {
                 menu.addItem(ActionMenuItem("Search Beneath…") { [session] in session.searchBeneath(node.dn) })
                 menu.addItem(.separator())

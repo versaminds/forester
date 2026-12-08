@@ -275,7 +275,7 @@ struct DomainInfoView: View {
             ForEach(model.policies, id: \.dn) { pso in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Button(DN.rdnValue(pso.dn)) { session.open(pso.dn) }.buttonStyle(.link).font(.callout.weight(.semibold))
+                        Button(DN.rdnValue(pso.dn)) { session.follow(pso.dn) }.buttonStyle(.link).font(.callout.weight(.semibold))
                         Text("precedence \(pso.string("msDS-PasswordSettingsPrecedence") ?? "?")").font(.caption).foregroundStyle(.secondary)
                     }
                     let age = pso.values("msDS-MaximumPasswordAge").first.map { AttributeFormatter.format("maxPwdAge", $0).text } ?? "—"
@@ -287,7 +287,7 @@ struct DomainInfoView: View {
                     HStack(spacing: 4) {
                         Text("Applies to").font(.caption).foregroundStyle(.secondary)
                         ForEach(pso.strings("msDS-PSOAppliesTo"), id: \.self) { target in
-                            Button(DN.displayName(target)) { session.open(target) }.buttonStyle(.link).font(.caption)
+                            Button(DN.displayName(target)) { session.follow(target) }.buttonStyle(.link).font(.caption)
                         }
                     }
                 }
@@ -316,7 +316,7 @@ struct DomainInfoView: View {
                 .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 ForEach(model.controllers) { dc in
                     GridRow {
-                        Button(dc.name) { session.open(dc.dn) }.buttonStyle(.link)
+                        Button(dc.name) { session.follow(dc.dn) }.buttonStyle(.link)
                         Text(dc.host)
                         Text(dc.site)
                         Text(dc.os)
@@ -335,7 +335,7 @@ struct DomainInfoView: View {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 6) {
                 ForEach(model.trusts) { trust in
                     GridRow {
-                        Button(trust.partner) { session.open(trust.dn) }.buttonStyle(.link)
+                        Button(trust.partner) { session.follow(trust.dn) }.buttonStyle(.link)
                         Text(trust.direction)
                         Text(trust.type)
                         Text(trust.attributes).foregroundStyle(.secondary)
@@ -561,7 +561,7 @@ struct ReplicationView: View {
                     if !values.isEmpty {
                         Table(values) {
                             TableColumn("Linked value") { meta in
-                                Button(DN.displayName(meta.value)) { session.open(meta.value) }.buttonStyle(.link).help(meta.value)
+                                Button(DN.displayName(meta.value)) { session.follow(meta.value) }.buttonStyle(.link).help(meta.value)
                             }
                             TableColumn("Attribute", value: \.attribute).width(80)
                             TableColumn("Added") { Text($0.created.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? "—") }

@@ -6,14 +6,28 @@ import LDAPKit
 import SwiftUI
 
 struct InspectorView: View {
+    let session: DirectorySession
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if session.tabs.count > 1 {
+                EntryTabBar(session: session)
+            }
+            // Read here, so changing tabs builds the inspector afresh for the
+            // tab's own model rather than keeping the last one's.
+            EntryInspector(session: session, inspector: session.inspector)
+                .id(session.currentTabID)
+        }
+        .toolbar { InspectorToolbar(session: session) }
+        .overlay(alignment: .bottom) { NoticeBanner(session: session) }
+    }
+}
+
+/// The entry one tab shows.
+struct EntryInspector: View {
     @Environment(AppModel.self) private var model
     let session: DirectorySession
     @Bindable var inspector: InspectorModel
-
-    init(session: DirectorySession) {
-        self.session = session
-        inspector = session.inspector
-    }
 
     var body: some View {
         Group {
@@ -79,50 +93,55 @@ struct InspectorView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .toolbar {
-            ToolbarItemGroup(placement: .navigation) {
-                Button { session.goBack() } label: { Label("Back", systemImage: "chevron.left") }
-                    .disabled(!session.canGoBack)
-                    .help("Back (⌘[)")
-                Button { session.goForward() } label: { Label("Forward", systemImage: "chevron.right") }
-                    .disabled(!session.canGoForward)
-                    .help("Forward (⌘])")
-            }
-            // Since macOS 26 neighbouring items share one glass capsule unless
-            // a spacer parts them: whether changes are allowed stands alone,
-            // apart from what can be done to the entry.
-            ToolbarItem {
-                EditingToggle(session: session)
-            }
-            if #available(macOS 26.0, *) {
-                ToolbarSpacer(.fixed)
-            }
-            ToolbarItemGroup {
-                if let entry = inspector.entry, let method = AccountLockMethod.method(for: entry, session: session) {
-                    let disabled = method.isDisabled(entry)
-                    Button {
-                        Task { await AccountActions.setEnabled(disabled, entry, session: session) }
-                    } label: {
-                        Label(disabled ? "Enable Account" : "Disable Account",
-                              systemImage: disabled ? "person.crop.circle.badge.checkmark" : "person.crop.circle.badge.xmark")
-                    }
-                    .help(disabled ? "Enable the account" : "Disable the account")
-                    .disabled(!session.canWrite)
-                }
-                EntryActionsMenu(session: session)
-            }
-            ToolbarItemGroup {
-                Button { if let dn = session.selectedDN { session.reveal(dn) } } label: {
-                    Label("Show in Tree", systemImage: "list.bullet.indent")
-                }
-                .help("Show in tree (⌘L)")
-                .disabled(session.selectedDN == nil)
-                Button { inspector.reload() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
-                    .help("Read the entry again (⌘R)")
-                    .disabled(session.selectedDN == nil)
-            }
+    }
+}
+
+struct InspectorToolbar: ToolbarContent {
+    let session: DirectorySession
+    private var inspector: InspectorModel { session.inspector }
+
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .navigation) {
+            Button { session.goBack() } label: { Label("Back", systemImage: "chevron.left") }
+                .disabled(!session.canGoBack)
+                .help("Back (⌘[)")
+            Button { session.goForward() } label: { Label("Forward", systemImage: "chevron.right") }
+                .disabled(!session.canGoForward)
+                .help("Forward (⌘])")
         }
-        .overlay(alignment: .bottom) { NoticeBanner(session: session) }
+        // Since macOS 26 neighbouring items share one glass capsule unless
+        // a spacer parts them: whether changes are allowed stands alone,
+        // apart from what can be done to the entry.
+        ToolbarItem {
+            EditingToggle(session: session)
+        }
+        if #available(macOS 26.0, *) {
+            ToolbarSpacer(.fixed)
+        }
+        ToolbarItemGroup {
+            if let entry = inspector.entry, let method = AccountLockMethod.method(for: entry, session: session) {
+                let disabled = method.isDisabled(entry)
+                Button {
+                    Task { await AccountActions.setEnabled(disabled, entry, session: session) }
+                } label: {
+                    Label(disabled ? "Enable Account" : "Disable Account",
+                          systemImage: disabled ? "person.crop.circle.badge.checkmark" : "person.crop.circle.badge.xmark")
+                }
+                .help(disabled ? "Enable the account" : "Disable the account")
+                .disabled(!session.canWrite)
+            }
+            EntryActionsMenu(session: session)
+        }
+        ToolbarItemGroup {
+            Button { if let dn = session.selectedDN { session.reveal(dn) } } label: {
+                Label("Show in Tree", systemImage: "list.bullet.indent")
+            }
+            .help("Show in tree (⌘L)")
+            .disabled(session.selectedDN == nil)
+            Button { inspector.reload() } label: { Label("Refresh", systemImage: "arrow.clockwise") }
+                .help("Read the entry again (⌘R)")
+                .disabled(session.selectedDN == nil)
+        }
     }
 }
 

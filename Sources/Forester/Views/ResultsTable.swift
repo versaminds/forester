@@ -234,8 +234,13 @@ struct ResultsTable: NSViewRepresentable {
             let ids = clickedIDs()
             guard !ids.isEmpty else { return }
             if ids.count == 1, let dn = ids.first {
+                menu.addItem(ActionMenuItem("Open in New Tab") { [session] in session.openInNewTab(dn) })
                 menu.addItem(ActionMenuItem("Show in Tree") { [session] in session.reveal(dn) })
                 menu.addItem(ActionMenuItem("Search Beneath…") { [search] in search.base = dn })
+                menu.addItem(.separator())
+            }
+            if ids.count > 1, ids.count <= 20 {
+                menu.addItem(ActionMenuItem("Open \(ids.count) in New Tabs") { [session] in ids.forEach(session.openInNewTab) })
                 menu.addItem(.separator())
             }
             menu.addItem(ActionMenuItem(ids.count > 1 ? "Copy \(ids.count) DNs" : "Copy DN") {

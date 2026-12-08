@@ -152,7 +152,7 @@ private struct RefRow: View {
 
     var body: some View {
         Button {
-            if !ref.dn.isEmpty { session.open(ref.dn) }
+            if !ref.dn.isEmpty { session.follow(ref.dn) }
         } label: {
             HStack(spacing: 8) {
                 EntryIcon(kind: ref.kind ?? .other, disabled: ref.disabled)
@@ -185,6 +185,7 @@ private struct RefRow: View {
         .contextMenu {
             if !ref.dn.isEmpty {
                 Button("Open") { session.open(ref.dn) }
+                Button("Open in New Tab") { session.openInNewTab(ref.dn) }
                 Button("Show in Tree") { session.open(ref.dn); session.reveal(ref.dn) }
                 Divider()
                 Button("Copy DN") { Pasteboard.copy(ref.dn) }

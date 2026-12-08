@@ -120,11 +120,26 @@ final class DirectorySession: Identifiable {
 
     let tree: TreeModel
     let search: SearchModel
-    let inspector: InspectorModel
+    /// The entries open side by side, each in its own tab with its own
+    /// Back and Forward. There is always at least one.
+    private(set) var tabs: [EntryTab]
+    private(set) var currentTabID: UUID
+    var currentTab: EntryTab { tabs.first { $0.id == currentTabID } ?? tabs[0] }
+    /// What the current tab shows.
+    var inspector: InspectorModel { currentTab.inspector }
 
-    private(set) var selectedDN: String?
-    private var backStack: [String] = []
-    private var forwardStack: [String] = []
+    private(set) var selectedDN: String? {
+        get { currentTab.selectedDN }
+        set { currentTab.selectedDN = newValue }
+    }
+    private var backStack: [String] {
+        get { currentTab.backStack }
+        set { currentTab.backStack = newValue }
+    }
+    private var forwardStack: [String] {
+        get { currentTab.forwardStack }
+        set { currentTab.forwardStack = newValue }
+    }
     var canGoBack: Bool { !backStack.isEmpty }
     var canGoForward: Bool { !forwardStack.isEmpty }
 
@@ -148,10 +163,12 @@ final class DirectorySession: Identifiable {
         self.profile = profile
         tree = TreeModel()
         search = SearchModel()
-        inspector = InspectorModel()
+        let first = EntryTab()
+        tabs = [first]
+        currentTabID = first.id
         tree.session = self
         search.session = self
-        inspector.session = self
+        first.inspector.session = self
     }
 
     var isMicrosoft: Bool { server?.kind.isMicrosoft ?? false }
@@ -232,10 +249,10 @@ final class DirectorySession: Identifiable {
         cachedForestDomains = nil
         tree.clear()
         search.clear()
-        inspector.clear()
-        selectedDN = nil
-        backStack.removeAll()
-        forwardStack.removeAll()
+        let first = EntryTab()
+        first.inspector.session = self
+        tabs = [first]
+        currentTabID = first.id
     }
 
     /// Takes edits from the profile editor. Anything that changes where or how
@@ -629,6 +646,7 @@ final class DirectorySession: Identifiable {
             let key = container.isEmpty ? TreeModel.rootDSEKey : DN.normalized(container)
             if tree.node(key)?.children != nil { await tree.refresh(key) }
         }
+        reloadOtherTabs()
         if failure != nil {
             inspector.reload()
             return false
@@ -695,6 +713,70 @@ final class DirectorySession: Identifiable {
         syncTreeSelection()
     }
 
+    /// Opens an entry from a link the way a browser does: in a new tab when
+    /// ⌘ is held while clicking it, else in this one.
+    func follow(_ dn: String) {
+        if EntryTab.commandClick() { openInNewTab(dn) } else { open(dn) }
+    }
+
+    // MARK: Tabs
+
+    /// Opens an entry in a new tab after the current one, and shows it.
+    func openInNewTab(_ dn: String) {
+        let tab = EntryTab()
+        tab.inspector.session = self
+        tab.inspector.tab = inspector.tab
+        let index = tabs.firstIndex { $0.id == currentTabID } ?? tabs.count - 1
+        tabs.insert(tab, at: index + 1)
+        currentTabID = tab.id
+        select(dn, recordHistory: false)
+        syncTreeSelection()
+    }
+
+    /// A second tab on the entry shown, as ⌘T does in Finder.
+    func newTab() {
+        openInNewTab(selectedDN ?? server?.defaultNamingContext ?? "")
+    }
+
+    func showTab(_ id: UUID) {
+        guard id != currentTabID, tabs.contains(where: { $0.id == id }) else { return }
+        currentTabID = id
+        syncTreeSelection()
+    }
+
+    /// The tab beside the current one, wrapping round: +1 is the next.
+    func showTab(offset: Int) {
+        guard tabs.count > 1, let index = tabs.firstIndex(where: { $0.id == currentTabID }) else { return }
+        showTab(tabs[(index + offset + tabs.count) % tabs.count].id)
+    }
+
+    /// Closes a tab; the last one is never closed.
+    func closeTab(_ id: UUID? = nil) {
+        let id = id ?? currentTabID
+        guard tabs.count > 1, let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs.remove(at: index)
+        if id == currentTabID {
+            currentTabID = tabs[min(index, tabs.count - 1)].id
+            syncTreeSelection()
+        }
+    }
+
+    /// The tabs not in front read their entries again after a change, which
+    /// may have renamed, moved, deleted or changed what they show.
+    func reloadOtherTabs() {
+        for tab in tabs where tab.id != currentTabID && tab.inspector.dn != nil { tab.inspector.reload() }
+    }
+
+    /// Closes every tab but the one given.
+    func closeOtherTabs(_ id: UUID) {
+        guard tabs.contains(where: { $0.id == id }) else { return }
+        tabs.removeAll { $0.id != id }
+        if currentTabID != id {
+            currentTabID = id
+            syncTreeSelection()
+        }
+    }
+
     func reveal(_ dn: String) {
         mode = .browse
         Task { await tree.reveal(dn) }
@@ -705,7 +787,7 @@ final class DirectorySession: Identifiable {
         mode = .search
     }
 
-    private func syncTreeSelection() {
+    func syncTreeSelection() {
         guard let selectedDN else { return }
         let key = DN.normalized(selectedDN)
         tree.selection = tree.node(key) != nil ? key : nil
