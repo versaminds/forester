@@ -11,6 +11,15 @@
     <language>en</language>
     <!-- Releases, newest first -->
     <item>
+      <title>Forester 1.2.1</title>
+      <pubDate>Tue, 08 Dec 2026 19:48:08 +0000</pubDate>
+      <sparkle:version>20261208.1945</sparkle:version>
+      <sparkle:shortVersionString>1.2.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://github.com/versaminds/forester/releases/tag/v1.2.1</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/versaminds/forester/releases/download/v1.2.1/Forester.dmg" sparkle:edSignature="/621OPmyaWuBQ5luQipk21KDstVgV1Xlzf19mlgcxTagTFTCAnCcnEesZ3yE4F6ZjsT88XqR1jKPtr2pRJt2BQ==" length="9187083" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>Forester 1.2.0</title>
       <pubDate>Sat, 21 Nov 2026 23:28:26 +0000</pubDate>
       <sparkle:version>20261121.2326</sparkle:version>
