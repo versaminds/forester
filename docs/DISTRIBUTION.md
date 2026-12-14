@@ -218,7 +218,7 @@ updater of its own: App Review refuses one, and `Package.swift` leaves Sparkle
 out when `FORESTER_APP_STORE=1` (`make-appstore.sh` checks).
 
 The download updates itself through [Sparkle](https://sparkle-project.org)
-2.10.1 (MIT; its licence ships in the app and About links to it). The feed
+2.11.0 (MIT; its licence ships in the app and About links to it). The feed
 is `site/updates/appcast.xml`, served at
 https://forester.versaminds.live/updates/appcast.xml; each release in it points
 at its disk image on GitHub Releases and carries an EdDSA signature that the

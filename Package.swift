@@ -20,7 +20,7 @@ let package = Package(
     // standard on the Mac. MIT-licensed; off until the app's Info.plist names
     // a feed and a public key (scripts/build-app.sh).
     dependencies: appStore ? [] : [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0"),
     ],
     targets: [
         // The LDAP client: BER, filters, messages, TLS transport and the connection.
